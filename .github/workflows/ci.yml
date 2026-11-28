@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  site-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Serve the site and check every file loads
+        run: |
+          cp "index (5).html" index.html
+          python3 -m http.server 8080 &
+          sleep 2
+          curl --fail http://localhost:8080/index.html
+          curl --fail http://localhost:8080/app.js
+          curl --fail http://localhost:8080/style.css
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: site-check
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t weathersell .
